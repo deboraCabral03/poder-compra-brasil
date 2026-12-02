@@ -1,0 +1,45 @@
+
+# Ambiente virtual
+.venv/
+venv/
+env/
+
+# Variáveis de ambiente e credenciais
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyd
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# VS Code
+.vscode/*
+!.vscode/extensions.json
+
+# Dados locais
+data/raw/*
+data/processed/*
+data/external/*
+
+# Arquivos temporários
+*.log
+.DS_Store
+Thumbs.db
+
+# Certificados e carteiras Oracle
+*.p12
+*.pem
+*.key
+*.sso
+*.jks
+
+# Testes e cobertura
+.pytest_cache/
+.coverage
+htmlcov/
