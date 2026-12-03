@@ -44,21 +44,30 @@ A comparação utilizará o salário mínimo nacional como referência uniforme 
 
 A análise também considerará as diferenças regionais na composição da cesta básica e a disponibilidade histórica dos dados.
 
-## ⚙️ Desenvolvimento técnico
+## ⚙️ Abordagem técnica
 
-O projeto seguirá um fluxo de dados estruturado:
+O projeto será desenvolvido por meio de um pipeline de dados, contemplando as etapas de extração, armazenamento, transformação e análise.
 
-**Extração → Armazenamento → Transformação → Banco de dados → Análise → Visualização**
+**Engenharia e integração de dados**
+- ETL (Extract, Transform, Load).
+- Consumo de APIs e requisições HTTP.
+- Web Scraping para extração de dados públicos, quando necessário.
+- Ingestão e organização de dados de diferentes fontes.
 
-**Tecnologias e ferramentas:**
+**Banco de dados e qualidade**
+- Modelagem relacional e estruturação de tabelas.
+- SQL e Oracle Database.
+- Limpeza, padronização e transformação de dados com Python e Pandas.
+- Validação de dados, tratamento de inconsistências e integridade das informações.
 
-- Python
-- Requests e BeautifulSoup
-- Pandas
-- Oracle Database
-- SQL
-- Jupyter Notebook
-- Git e GitHub
+**Análise de dados e Business Analytics**
+- Análise Exploratória de Dados (EDA).
+- Construção de indicadores e KPIs.
+- Análise de tendências e séries históricas.
+- Comparações regionais e identificação de padrões.
+- Visualização de dados e comunicação de resultados.
+
+**Tecnologias:** Python, Pandas, Requests, BeautifulSoup, Oracle Database, SQL, Jupyter Notebook, Git e GitHub.
 
 ## 📈 Entregáveis
 
