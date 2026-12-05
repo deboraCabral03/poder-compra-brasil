@@ -1,11 +1,19 @@
+
 import requests
 import pandas as pd
 
 from bs4 import BeautifulSoup
 from io import StringIO
+from pathlib import Path
+
 
 URL_FORM = "https://www.dieese.org.br/cesta/"
 URL_RESULTADO = "https://www.dieese.org.br/cesta/cidade"
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+RAW_DIR = PROJECT_ROOT / "data" / "raw" / "dieese"
+PROCESSED_DIR = PROJECT_ROOT / "data" / "processed" / "dieese"
 
 
 def consultar_dieese():
@@ -30,12 +38,20 @@ def consultar_dieese():
         ("dataFinal", "102026"),
     ]
 
+    # Envia os filtros para o DIEESE
     resposta = session.post(URL_RESULTADO, data=payload, timeout=30)
-
     resposta.raise_for_status()
 
     print("Status HTTP:", resposta.status_code)
     print("Content-Type:", resposta.headers.get("Content-Type"))
+
+    # Salva a resposta original (RAW)
+    RAW_DIR.mkdir(parents=True, exist_ok=True)
+
+    arquivo_raw = RAW_DIR / "dieese_resposta.html"
+    arquivo_raw.write_text(resposta.text, encoding="utf-8")
+
+    print("Arquivo Raw salvo em:", arquivo_raw)
 
     # Analisa o HTML recebido
     soup = BeautifulSoup(resposta.text, "html.parser")
@@ -46,9 +62,23 @@ def consultar_dieese():
         raise ValueError("Tabela de resultados não encontrada.")
 
     # Converte a tabela HTML em DataFrame
-    df = pd.read_html(StringIO(str(tabela)), decimal=",", thousands=".")[0]
+    df = pd.read_html(
+        StringIO(str(tabela)),
+        decimal=",",
+        thousands="."
+    )[0]
 
-        # Padronização dos nomes das colunas
+    # Padroniza o período para AAAA-MM
+    periodo = df["Unnamed: 0"].astype(str).str.strip()
+
+    if not periodo.str.match(r"^\d{2}-\d{4}$").all():
+        raise ValueError("Formato de período inesperado.")
+
+    df["Unnamed: 0"] = periodo.apply(
+        lambda valor: f"{valor[-4:]}-{valor[:2]}"
+    )
+
+    # Padronização dos nomes das colunas
     df = df.rename(columns={
         "Unnamed: 0": "PERIODO",
         "Total da Cesta": "CUSTO_TOTAL",
@@ -104,7 +134,24 @@ def validar_dados(df):
 if __name__ == "__main__":
 
     resultado = consultar_dieese()
-    validar_dados(resultado)
+
+    dados_validos = validar_dados(resultado)
+
+    if dados_validos:
+
+        PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+
+        arquivo_processed = PROCESSED_DIR / "dieese_dados.csv"
+
+        resultado.to_csv(
+            arquivo_processed,
+            index=False,
+            encoding="utf-8-sig",
+            sep=";",
+            decimal=","
+        )
+
+        print("\nArquivo Processed salvo em:", arquivo_processed)
 
     print("\nTipos de dados:")
     print(resultado.dtypes)
