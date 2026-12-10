@@ -15,7 +15,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = PROJECT_ROOT / "data" / "raw" / "dieese"
 
 
-def consultar_dieese():
+def consultar_dieese(data_inicial, data_final):
 
     session = requests.Session()
 
@@ -29,8 +29,8 @@ def consultar_dieese():
         ("produtos", "1"),
         ("tipoDado", "5"),
         ("cidades", "0"),
-        ("dataInicial", "102026"),
-        ("dataFinal", "102026"),
+        ("dataInicial", data_inicial),
+        ("dataFinal", data_final),
     ]
 
     # Envia os filtros para o DIEESE
@@ -128,34 +128,42 @@ def salvar_dados(df):
 
     print(f"\nArquivo processado salvo em: {arquivo}")
 
+# 2. Transform: converte os dados do formato wide para long
+
 def validar_dados(df):
     assert not df.empty, "A base está vazia."
 
-    assert df["CAPITAL"].nunique() == 27, (
-        "Quantidade inesperada de capitais."
+    # Verifica se existem 27 capitais em cada período
+    capitais_por_periodo = df.groupby("PERIODO")["CAPITAL"].nunique()
+
+    assert (capitais_por_periodo == 27).all(), (
+        "Algum período não possui exatamente 27 capitais."
     )
 
-    assert df["CAPITAL"].is_unique, (
-        "Existem capitais duplicadas no período."
-    )
+    # Verifica duplicidade de capital dentro do mesmo período
+    assert not df.duplicated(
+        subset=["PERIODO", "CAPITAL"]
+    ).any(), "Existem capitais duplicadas no mesmo período."
 
+    # Verifica custos ausentes
     assert df["CUSTO_TOTAL"].notna().all(), (
         "Existem custos ausentes."
     )
 
+    # Verifica custos positivos
     assert (df["CUSTO_TOTAL"] > 0).all(), (
         "Existem custos inválidos."
     )
 
-    assert df["PERIODO"].nunique() == 1, (
-        "A base contém mais de um período."
-    )
-
     print("\nTodas as validações foram aprovadas!")
+
 
 if __name__ == "__main__":
     # 1. Extract: consulta os dados no DIEESE
-    dados = consultar_dieese()
+    dados = consultar_dieese(
+        data_inicial="082026",
+        data_final="102026"
+    )
 
     print("\nDados originais:")
     print(dados.head())
@@ -174,11 +182,17 @@ if __name__ == "__main__":
 
     # Conferência do valor de São Paulo
     sao_paulo = dados_tratados.loc[
-        dados_tratados["CAPITAL"] == "São Paulo",
-        "CUSTO_TOTAL"
+    (dados_tratados["CAPITAL"] == "São Paulo") &
+    (dados_tratados["PERIODO"] == "2026-10"),
+    "CUSTO_TOTAL"
     ].iloc[0]
 
     print("\nCusto da cesta em São Paulo:", sao_paulo)
 
     # 4. Load: salva os dados processados
     salvar_dados(dados_tratados)
+
+    print(dados.head())
+    print(dados.shape)
+    print(dados.columns.tolist())
+
