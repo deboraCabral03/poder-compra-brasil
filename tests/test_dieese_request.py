@@ -6,6 +6,7 @@ from bs4 import BeautifulSoup
 from io import StringIO
 from pathlib import Path
 
+from src.validation.dieese import validar_dados
 
 URL_FORM = "https://www.dieese.org.br/cesta/"
 URL_RESULTADO = "https://www.dieese.org.br/cesta/produto"
@@ -100,10 +101,7 @@ def transformar_dados(df):
     df["CUSTO_TOTAL"] = pd.to_numeric(
         df["CUSTO_TOTAL"].replace("-", pd.NA),
         errors="coerce"
-    )
-
-    # Remove registros sem custo
-    df = df.dropna(subset=["CUSTO_TOTAL"])
+)
 
     return df
 
@@ -127,36 +125,6 @@ def salvar_dados(df):
     )
 
     print(f"\nArquivo processado salvo em: {arquivo}")
-
-# 2. Transform: converte os dados do formato wide para long
-
-def validar_dados(df):
-    assert not df.empty, "A base está vazia."
-
-    # Verifica se existem 27 capitais em cada período
-    capitais_por_periodo = df.groupby("PERIODO")["CAPITAL"].nunique()
-
-    assert (capitais_por_periodo == 27).all(), (
-        "Algum período não possui exatamente 27 capitais."
-    )
-
-    # Verifica duplicidade de capital dentro do mesmo período
-    assert not df.duplicated(
-        subset=["PERIODO", "CAPITAL"]
-    ).any(), "Existem capitais duplicadas no mesmo período."
-
-    # Verifica custos ausentes
-    assert df["CUSTO_TOTAL"].notna().all(), (
-        "Existem custos ausentes."
-    )
-
-    # Verifica custos positivos
-    assert (df["CUSTO_TOTAL"] > 0).all(), (
-        "Existem custos inválidos."
-    )
-
-    print("\nTodas as validações foram aprovadas!")
-
 
 if __name__ == "__main__":
     # 1. Extract: consulta os dados no DIEESE
@@ -182,9 +150,9 @@ if __name__ == "__main__":
 
     # Conferência do valor de São Paulo
     sao_paulo = dados_tratados.loc[
-    (dados_tratados["CAPITAL"] == "São Paulo") &
-    (dados_tratados["PERIODO"] == "2026-10"),
-    "CUSTO_TOTAL"
+        (dados_tratados["CAPITAL"] == "São Paulo") &
+        (dados_tratados["PERIODO"] == "2026-10"),
+        "CUSTO_TOTAL"
     ].iloc[0]
 
     print("\nCusto da cesta em São Paulo:", sao_paulo)
@@ -192,7 +160,4 @@ if __name__ == "__main__":
     # 4. Load: salva os dados processados
     salvar_dados(dados_tratados)
 
-    print(dados.head())
-    print(dados.shape)
-    print(dados.columns.tolist())
 
