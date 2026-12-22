@@ -2,7 +2,7 @@
 from src.extraction.dieese import consultar_dieese
 from src.transformation.dieese import transformar_dados
 from src.validation.dieese import validar_dados
-from src.loading.dieese import salvar_dados
+from src.loading.dieese import salvar_dados, carregar_oracle
 
 
 def main():
@@ -43,6 +43,7 @@ def main():
 
     # 4. Load: salva os dados processados
     salvar_dados(dados_tratados)
+    carregar_oracle(dados_tratados)
 
 
 if __name__ == "__main__":
